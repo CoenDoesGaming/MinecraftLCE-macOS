@@ -1,5 +1,9 @@
 #pragma once
-#include "..\Minecraft.World\ArrayWithLength.h"
+#if defined(__APPLE__)
+#include "../Minecraft.World/ArrayWithLength.h"
+#else
+#include "../Minecraft.World/ArrayWithLength.h"
+#endif
 
 class DynamicTexture;
 class BufferedImage;

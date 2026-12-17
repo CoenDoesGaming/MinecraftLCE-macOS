@@ -1,7 +1,7 @@
 #include "stdafx.h"
 
 #include "SonyCommerce_Orbis.h"
-#include "PS3\PS3Extras\ShutdownManager.h"
+#include "PS3/PS3Extras/ShutdownManager.h"
 #include <sys/event.h>
 
 
@@ -83,12 +83,12 @@ void SonyCommerce_Orbis::CheckForTrialUpgradeKey_Callback(LPVOID param, bool bFu
 		// licence has been checked, so we're ok to install the trophies now
 //  		ProfileManager.InitialiseTrophies(	SQRNetworkManager_Orbis::GetSceNpCommsId(),
 //  										SQRNetworkManager_Orbis::GetSceNpCommsSig());
-// 
+//
 	}
 	m_bLicenseChecked=true;
 }
 
-bool SonyCommerce_Orbis::LicenseChecked() 
+bool SonyCommerce_Orbis::LicenseChecked()
 {
 	return m_bLicenseChecked;
 }
@@ -102,18 +102,18 @@ int SonyCommerce_Orbis::Shutdown()
 {
 	int ret=0;
 	m_bCommerceInitialised = false;
-	if (m_contextCreated) 
+	if (m_contextCreated)
 	{
 		m_contextId = 0;
 		m_contextCreated = false;
-	}	
+	}
 
 	delete m_pCategoryID;
 	DeleteCriticalSection(&m_queueLock);
 
 	// clear any possible callback function
 	m_callbackFunc = NULL;
-	
+
 	return ret;
 }
 
@@ -181,7 +181,7 @@ int SonyCommerce_Orbis::getProductList(std::vector<ProductInfo>* productList, ch
 	app.DebugPrintf("Getting Product List ...\n");
 
 	ret = sce::Toolkit::NP::Commerce::Interface::getProductList(&g_productList, params, true);
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		app.DebugPrintf("CommerceInterface::getProductList() error. ret = 0x%x\n", ret);
 		return ret;
@@ -192,7 +192,7 @@ int SonyCommerce_Orbis::getProductList(std::vector<ProductInfo>* productList, ch
 		// result has returned immediately (don't think this should happen, but was handled in the samples
 		copyProductList(productList, g_productList.get());
 		m_event = e_event_commerceGotProductList;
-	} 
+	}
 
 	return ret;
 }
@@ -212,7 +212,7 @@ void SonyCommerce_Orbis::copyCategoryInfo(CategoryInfo *pInfo, sce::Toolkit::NP:
 		std::list<sce::Toolkit::NP::CategoryInfoSub>::iterator iter = pNPInfo->subCategories.begin();
 		std::list<sce::Toolkit::NP::CategoryInfoSub>::iterator iterEnd = pNPInfo->subCategories.end();
 
-		while(iter != iterEnd) 
+		while(iter != iterEnd)
 		{
 			// For each  sub category, obtain information
 			CategoryInfoSub	tempSubCatInfo;
@@ -242,13 +242,13 @@ int SonyCommerce_Orbis::getCategoryInfo(CategoryInfo *pInfo, char *categoryId)
 	app.DebugPrintf("Getting Category Information...\n");
 
 	ret = sce::Toolkit::NP::Commerce::Interface::getCategoryInfo(&g_categoryInfo, params, true);
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		// error
 		app.DebugPrintf("Commerce::Interface::getCategoryInfo error: 0x%x\n", ret);
 		return ret;
 	}
-	else if (g_categoryInfo.hasResult()) 
+	else if (g_categoryInfo.hasResult())
 	{
 		// result has returned immediately (don't think this should happen, but was handled in the samples
 		copyCategoryInfo(pInfo, g_categoryInfo.get());
@@ -289,15 +289,15 @@ int SonyCommerce_Orbis::getDetailedProductInfo(ProductInfoDetailed *pInfo, const
 	strcpy(params.productId, productId);
 
 
-	app.DebugPrintf("Getting Detailed Product Information ...  \n");			
+	app.DebugPrintf("Getting Detailed Product Information ...  \n");
 	ret = sce::Toolkit::NP::Commerce::Interface::getDetailedProductInfo(&g_detailedProductInfo, params, true);
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		app.DebugPrintf("CommerceInterface::getDetailedProductInfo() error. ret = 0x%x\n", ret);
 		return ret;
 	}
 
-	if (g_detailedProductInfo.hasResult()) 
+	if (g_detailedProductInfo.hasResult())
 	{
 		// result has returned immediately (don't think this should happen, but was handled in the samples
 		copyDetailedProductInfo(pInfo, g_detailedProductInfo.get());
@@ -339,14 +339,14 @@ int SonyCommerce_Orbis::addDetailedProductInfo(ProductInfo *pInfo, const char *p
 	strcpy(params.productId, productId);
 
 
-	app.DebugPrintf("Getting Detailed Product Information ...  \n");			
+	app.DebugPrintf("Getting Detailed Product Information ...  \n");
 	ret = sce::Toolkit::NP::Commerce::Interface::getDetailedProductInfo(&g_detailedProductInfo, params, true);
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		app.DebugPrintf("CommerceInterface::addDetailedProductInfo() error. ret = 0x%x\n", ret);
 	}
 
-	if (g_detailedProductInfo.hasResult()) 
+	if (g_detailedProductInfo.hasResult())
 	{
 		// result has returned immediately (don't think this should happen, but was handled in the samples
 		copyAddDetailedProductInfo(pInfo, g_detailedProductInfo.get());
@@ -367,7 +367,7 @@ int SonyCommerce_Orbis::checkout(CheckoutInputParams &params)
 
 	std::list<const char*>::iterator iter = params.skuIds.begin();
 	std::list<const char*>::iterator iterEnd = params.skuIds.end();
-	while(iter != iterEnd) 
+	while(iter != iterEnd)
 	{
 		npParams.skuIds.push_back((char*)*iter);		// have to remove the const here, not sure why the libs pointers aren't const
 		iter++;
@@ -376,19 +376,19 @@ int SonyCommerce_Orbis::checkout(CheckoutInputParams &params)
 	app.DebugPrintf("Starting Checkout...\n");
 
 	ret = sce::Toolkit::NP::Commerce::Interface::checkout(npParams, false);
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		app.DebugPrintf("Sample menu checkout() error. ret = 0x%x\n", ret);
 	}
 
 
-	return ret;	
+	return ret;
 }
 
 
 int SonyCommerce_Orbis::downloadList(DownloadListInputParams &params)
 {
-	
+
 	int ret;
 	sce::Toolkit::NP::DownloadListInputParams npParams;
 	//memset(&npParams,0,sizeof(sce::Toolkit::NP::DownloadListInputParams));
@@ -399,7 +399,7 @@ int SonyCommerce_Orbis::downloadList(DownloadListInputParams &params)
 
 	std::list<const char*>::iterator iter = params.skuIds.begin();
 	std::list<const char*>::iterator iterEnd = params.skuIds.end();
-	while(iter != iterEnd) 
+	while(iter != iterEnd)
 	{
 		npParams.skuIds.push_back((char*)*iter);		// have to remove the const here, not sure why the libs pointers aren't const
 		iter++;
@@ -407,12 +407,12 @@ int SonyCommerce_Orbis::downloadList(DownloadListInputParams &params)
 
 	app.DebugPrintf("Starting Store Download List...\n");
 	ret = sce::Toolkit::NP::Commerce::Interface::displayDownloadList(npParams, true);
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		app.DebugPrintf("Commerce::Interface::displayDownloadList error: 0x%x\n", ret);
 	}
 
-	return ret;	
+	return ret;
 }
 
 int SonyCommerce_Orbis::checkout_game(CheckoutInputParams &params)
@@ -426,33 +426,33 @@ int SonyCommerce_Orbis::checkout_game(CheckoutInputParams &params)
 
 	std::list<const char*>::iterator iter = params.skuIds.begin();
 	std::list<const char*>::iterator iterEnd = params.skuIds.end();
-	while(iter != iterEnd) 
+	while(iter != iterEnd)
 	{
 		npParams.skuIds.push_back((char*)*iter);		// have to remove the const here, not sure why the libs pointers aren't const
 		iter++;
 	}
 
 	app.DebugPrintf("Starting Checkout...\n");
-	sce::Toolkit::NP::ProductBrowseParams Myparams; 
+	sce::Toolkit::NP::ProductBrowseParams Myparams;
 
-	Myparams.serviceLabel = 0; 
-	Myparams.userInfo.userId = userId; 
-	strncpy(Myparams.productId, "MINECRAFTPS40000", strlen("MINECRAFTPS40000")); 
+	Myparams.serviceLabel = 0;
+	Myparams.userInfo.userId = userId;
+	strncpy(Myparams.productId, "MINECRAFTPS40000", strlen("MINECRAFTPS40000"));
 
-	ret = sce::Toolkit::NP::Commerce::Interface::productBrowse(Myparams, false); 
-	if (ret < 0) { 
-		// Error handling 
-	} 
+	ret = sce::Toolkit::NP::Commerce::Interface::productBrowse(Myparams, false);
+	if (ret < 0) {
+		// Error handling
+	}
 
 
 	//ret = sce::Toolkit::NP::Commerce::Interface::checkout(npParams, false);
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		app.DebugPrintf("Sample menu checkout() error. ret = 0x%x\n", ret);
 	}
 
 
-	return ret;	
+	return ret;
 }
 
 int SonyCommerce_Orbis::downloadList_game(DownloadListInputParams &params)
@@ -468,7 +468,7 @@ int SonyCommerce_Orbis::downloadList_game(DownloadListInputParams &params)
 
 	std::list<const char*>::iterator iter = params.skuIds.begin();
 	std::list<const char*>::iterator iterEnd = params.skuIds.end();
-	while(iter != iterEnd) 
+	while(iter != iterEnd)
 	{
 		npParams.skuIds.push_back((char*)*iter);		// have to remove the const here, not sure why the libs pointers aren't const
 		iter++;
@@ -476,26 +476,26 @@ int SonyCommerce_Orbis::downloadList_game(DownloadListInputParams &params)
 
 	app.DebugPrintf("Starting Store Download List...\n");
 // 	ret = sce::Toolkit::NP::Commerce::Interface::displayDownloadList(npParams, true);
-// 	if (ret < 0) 
+// 	if (ret < 0)
 // 	{
 // 		app.DebugPrintf("Commerce::Interface::displayDownloadList error: 0x%x\n", ret);
 // 	}
 
-	sce::Toolkit::NP::ProductBrowseParams Myparams; 
+	sce::Toolkit::NP::ProductBrowseParams Myparams;
 
-	Myparams.serviceLabel = 0; 
-	Myparams.userInfo.userId = userId; 
-	strncpy(Myparams.productId, "MINECRAFTPS40000", strlen("MINECRAFTPS40000")); 
+	Myparams.serviceLabel = 0;
+	Myparams.userInfo.userId = userId;
+	strncpy(Myparams.productId, "MINECRAFTPS40000", strlen("MINECRAFTPS40000"));
 
-	ret = sce::Toolkit::NP::Commerce::Interface::productBrowse(Myparams, false); 
-	if (ret < 0) { 
-		// Error handling 
+	ret = sce::Toolkit::NP::Commerce::Interface::productBrowse(Myparams, false);
+	if (ret < 0) {
+		// Error handling
 		app.DebugPrintf("Commerce::Interface::displayDownloadList error: 0x%x\n", ret);
-	} 
+	}
 
 
 
-	return ret;	
+	return ret;
 }
 
 void SonyCommerce_Orbis::UpgradeTrialCallback2(LPVOID lpParam,int err)
@@ -555,7 +555,7 @@ void SonyCommerce_Orbis::UpgradeTrial(CallbackFunc cb, LPVOID lpParam)
 {
 	m_trialUpgradeCallbackFunc = cb;
 	m_trialUpgradeCallbackParam = lpParam;
-	
+
 // 	static char szTrialUpgradeSkuID[64];
 // 	sprintf(szTrialUpgradeSkuID, "%s-TRIALUPGRADE0001", app.GetCommerceCategory());//, szSKUSuffix);
 	GetDetailedProductInfo(UpgradeTrialCallback1, this, &s_trialUpgradeProductInfoDetailed, app.GetUpgradeKey(), app.GetCommerceCategory());
@@ -571,19 +571,19 @@ int SonyCommerce_Orbis::createContext()
 // 		app.DebugPrintf(4,"createContext sceNpManagerGetNpId problem\n");
 // 		return ret;
 // 	}
-// 
+//
 // 	if (m_contextCreated) {
 // 		ret = sceNpCommerce2DestroyCtx(m_contextId);
-// 		if (ret < 0) 
+// 		if (ret < 0)
 // 		{
 // 			app.DebugPrintf(4,"createContext sceNpCommerce2DestroyCtx problem\n");
 // 			return ret;
 // 		}
 // 	}
-// 
+//
 // 	// Create commerce2 context
 // 	ret = sceNpCommerce2CreateCtx(SCE_NP_COMMERCE2_VERSION, &npId, commerce2Handler, NULL, &m_contextId);
-// 	if (ret < 0) 
+// 	if (ret < 0)
 // 	{
 // 		app.DebugPrintf(4,"createContext sceNpCommerce2CreateCtx problem\n");
 // 		return ret;
@@ -599,12 +599,12 @@ int SonyCommerce_Orbis::createSession()
 	// From the Sony docs
 	//
 	// sce::Toolkit::NP::Commerce::Interface::CreateSession
-	// 
-	// 	This function is provided to maintain compatibility with the PlayStation®Vita and PlayStation®3 platforms. Because commerce on the PlayStation®4 is not session based, SCE_TOOLKIT_NP_SUCCESS is always returned.
+	//
+	// 	This function is provided to maintain compatibility with the PlayStationVita and PlayStation3 platforms. Because commerce on the PlayStation4 is not session based, SCE_TOOLKIT_NP_SUCCESS is always returned.
 
 	int ret = sce::Toolkit::NP::Commerce::Interface::createSession();
 
-	if (ret < 0) 
+	if (ret < 0)
 	{
 		return ret;
 	}
@@ -618,7 +618,7 @@ void SonyCommerce_Orbis::commerce2Handler( const sce::Toolkit::NP::Event& event)
 {
 // 	Event reply;
 // 	reply.service = Toolkit::NP::commerce;
-// 
+//
 	if(m_bCommerceInitialised==false)
 	{
 		// 4J-PB - this happens when we've signed out of the PSn, and we were in the process of retrieving DLC product info
@@ -645,7 +645,7 @@ void SonyCommerce_Orbis::commerce2Handler( const sce::Toolkit::NP::Event& event)
 	case sce::Toolkit::NP::Event::UserEvent::commerceSessionAborted:
 		{
 			m_messageQueue.push(e_message_commerceEnd);
-			m_event = e_event_commerceSessionAborted;		
+			m_event = e_event_commerceSessionAborted;
 			break;
 		}
 	case sce::Toolkit::NP::Event::UserEvent::commerceCheckoutStarted:
@@ -708,7 +708,7 @@ void SonyCommerce_Orbis::commerce2Handler( const sce::Toolkit::NP::Event& event)
 	case sce::Toolkit::NP::Event::UserEvent::commerceDownloadListStarted:
 		{
 			m_currentPhase = e_phase_downloadListPhase;
-			m_event = e_event_commerceDownloadListStarted;	
+			m_event = e_event_commerceDownloadListStarted;
 			break;
 		}
 // 	case SCE_NP_COMMERCE2_EVENT_DO_DL_LIST_SUCCESS:
@@ -732,7 +732,7 @@ void SonyCommerce_Orbis::commerce2Handler( const sce::Toolkit::NP::Event& event)
 	case sce::Toolkit::NP::Event::UserEvent::commerceProductBrowseSuccess:
 		{
 			m_messageQueue.push(e_message_commerceEnd);
-			m_event = e_event_commerceProductBrowseSuccess;		
+			m_event = e_event_commerceProductBrowseSuccess;
 			break;
 		}
 	case sce::Toolkit::NP::Event::UserEvent::commerceProductBrowseAborted:
@@ -758,7 +758,7 @@ void SonyCommerce_Orbis::commerce2Handler( const sce::Toolkit::NP::Event& event)
 // 	case SCE_NP_COMMERCE2_EVENT_DO_PRODUCT_CODE_SUCCESS:
 // 		{
 // 			m_messageQueue.push(e_message_commerceEnd);
-// 			m_event = e_event_commerceVoucherInputSuccess;		
+// 			m_event = e_event_commerceVoucherInputSuccess;
 // 			break;
 // 		}
 // 	case SCE_NP_COMMERCE2_EVENT_DO_PRODUCT_CODE_BACK:
@@ -798,7 +798,7 @@ void SonyCommerce_Orbis::processMessage()
 
 	case e_message_commerceCreateSession:
 		ret = createSession();
-		if (ret < 0) 
+		if (ret < 0)
 		{
 			m_event = e_event_commerceError;
 			m_errorCode = ret;
@@ -808,19 +808,19 @@ void SonyCommerce_Orbis::processMessage()
 	case e_message_commerceGetCategoryInfo:
 		{
 			ret = getCategoryInfo(m_pCategoryInfo, m_pCategoryID);
-			if (ret < 0) 
+			if (ret < 0)
 			{
 				m_event = e_event_commerceError;
 				app.DebugPrintf(4,"ERROR - e_event_commerceGotCategoryInfo - %s\n",m_pCategoryID);
 				m_errorCode = ret;
-			} 
+			}
 			break;
 		}
 
 	case e_message_commerceGetProductList:
 		{
 			ret = getProductList(m_pProductInfoList, m_pCategoryID);
-			if (ret < 0) 
+			if (ret < 0)
 			{
 				m_event = e_event_commerceError;
 			}
@@ -830,64 +830,64 @@ void SonyCommerce_Orbis::processMessage()
 	case e_message_commerceGetDetailedProductInfo:
 		{
 			ret = getDetailedProductInfo(m_pProductInfoDetailed, m_pProductID, m_pCategoryID);
-			if (ret < 0) 
+			if (ret < 0)
 			{
 				m_event = e_event_commerceError;
 				m_errorCode = ret;
-			} 
+			}
 			break;
 		}
 	case e_message_commerceAddDetailedProductInfo:
 		{
 			ret = addDetailedProductInfo(m_pProductInfo, m_pProductID, m_pCategoryID);
-			if (ret < 0) 
+			if (ret < 0)
 			{
 				m_event = e_event_commerceError;
 				m_errorCode = ret;
-			} 
+			}
 			break;
 		}
 
-// 
+//
 // 	case e_message_commerceStoreProductBrowse:
 // 		{
 // 			ret = productBrowse(*(ProductBrowseParams *)msg.inputArgs);
 // 			if (ret < 0) {
 // 				m_event = e_event_commerceError;
 // 				m_errorCode = ret;
-// 			} 
+// 			}
 // 			_TOOLKIT_NP_DEL (ProductBrowseParams *)msg.inputArgs;
 // 			break;
 // 		}
-// 
+//
 // 	case e_message_commerceUpgradeTrial:
 // 		{
 // 			ret = upgradeTrial();
 // 			if (ret < 0) {
 // 				m_event = e_event_commerceError;
 // 				m_errorCode = ret;
-// 			} 
+// 			}
 // 			break;
 // 		}
-// 
+//
 // 	case e_message_commerceRedeemVoucher:
 // 		{
 // 			ret = voucherCodeInput(*(VoucherInputParams *)msg.inputArgs);
 // 			if (ret < 0) {
 // 				m_event = e_event_commerceError;
 // 				m_errorCode = ret;
-// 			} 
+// 			}
 // 			_TOOLKIT_NP_DEL (VoucherInputParams *)msg.inputArgs;
 // 			break;
 // 		}
-// 
+//
 // 	case e_message_commerceGetEntitlementList:
-// 		{			
+// 		{
 // 			Job<std::vector<SceNpEntitlement> > tmpJob(static_cast<Future<std::vector<SceNpEntitlement> > *>(msg.output));
-// 
+//
 // 			int state = 0;
 // 			int ret = sceNpManagerGetStatus(&state);
-// 
+//
 // 			// We don't want to process this if we are offline
 // 			if (ret < 0 || state != SCE_NP_MANAGER_STATUS_ONLINE) {
 // 				m_event = e_event_commerceError;
@@ -898,38 +898,38 @@ void SonyCommerce_Orbis::processMessage()
 // 			}
 // 			break;
 // 		}
-// 
+//
 // 	case e_message_commerceConsumeEntitlement:
-// 		{			
+// 		{
 // 			int state = 0;
 // 			int ret = sceNpManagerGetStatus(&state);
-// 
+//
 // 			// We don't want to process this if we are offline
 // 			if (ret < 0 || state != SCE_NP_MANAGER_STATUS_ONLINE) {
 // 				m_event = e_event_commerceError;
 // 				reply.returnCode = SCE_TOOLKIT_NP_OFFLINE;
 // 			} else {
-// 
+//
 // 				ret = consumeEntitlement(*(EntitlementToConsume *)msg.inputArgs);
 // 				if (ret < 0) {
 // 					m_event = e_event_commerceError;
 // 					m_errorCode = ret;
-// 				} else {		
+// 				} else {
 // 					m_event = e_event_commerceConsumedEntitlement;
 // 				}
 // 			}
 // 			_TOOLKIT_NP_DEL (EntitlementToConsume *)msg.inputArgs;
-// 
+//
 // 			break;
 // 		}
-// 
+//
 	case e_message_commerceCheckout:
 		{
 			ret = checkout(m_checkoutInputParams);
 			if (ret < 0) {
 				m_event = e_event_commerceError;
 				m_errorCode = ret;
-			} 
+			}
 			break;
 		}
 
@@ -939,7 +939,7 @@ void SonyCommerce_Orbis::processMessage()
 			if (ret < 0) {
 				m_event = e_event_commerceError;
 				m_errorCode = ret;
-			} 
+			}
 			break;
 		}
 
@@ -949,7 +949,7 @@ void SonyCommerce_Orbis::processMessage()
 			if (ret < 0) {
 				m_event = e_event_commerceError;
 				m_errorCode = ret;
-			} 
+			}
 			break;
 		}
 
@@ -959,18 +959,18 @@ void SonyCommerce_Orbis::processMessage()
 			if (ret < 0) {
 				m_event = e_event_commerceError;
 				m_errorCode = ret;
-			} 
+			}
 			break;
 		}
 
-	case e_message_commerceEnd:	
+	case e_message_commerceEnd:
 		app.DebugPrintf("XXX - e_message_commerceEnd!\n");
 		ret = commerceEnd();
-		if (ret < 0) 
+		if (ret < 0)
 		{
 			m_event = e_event_commerceError;
 			m_errorCode = ret;
-		} 
+		}
 		// 4J-PB - we don't seem to handle the error code here
 		else if(m_errorCode!=0)
 		{
@@ -990,7 +990,7 @@ void SonyCommerce_Orbis::processEvent()
 {
 	int ret = 0;
 
-	switch (m_event) 
+	switch (m_event)
 	{
 	case e_event_none:
 		break;
@@ -1124,7 +1124,7 @@ int SonyCommerce_Orbis::commerceEnd()
 // 		ret = sceNpCommerce2DoCheckoutFinishAsync(m_contextId);
 // 	else if (m_currentPhase == e_phase_downloadListPhase)
 // 		ret = sceNpCommerce2DoDlListFinishAsync(m_contextId);
-	 
+
 	m_currentPhase = e_phase_idle;
 
 	return ret;
@@ -1144,9 +1144,9 @@ void SonyCommerce_Orbis::CreateSession( CallbackFunc cb, LPVOID lpParam )
 	EnterCriticalSection(&m_queueLock);
 	setCallback(cb,lpParam);
 
-	// We don't need to create a session on PS4, from the Sony docs - 
-//	This function is provided to maintain compatibility with the PlayStation®Vita and PlayStation®3 
-//	platforms. Because commerce on the PlayStation®4 is not session based, SCE_TOOLKIT_NP_SUCCESS is always returned.
+	// We don't need to create a session on PS4, from the Sony docs -
+//	This function is provided to maintain compatibility with the PlayStationVita and PlayStation3
+//	platforms. Because commerce on the PlayStation4 is not session based, SCE_TOOLKIT_NP_SUCCESS is always returned.
 
 
 

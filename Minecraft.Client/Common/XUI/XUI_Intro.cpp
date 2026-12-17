@@ -4,7 +4,7 @@
 #include "stdafx.h"
 
 #include <assert.h>
-#include "..\XUI\XUI_Intro.h"
+#include "../XUI/XUI_Intro.h"
 
 #define TIMELINE_NORMAL		0
 #define TIMELINE_ESRBFADE	1
@@ -22,8 +22,8 @@ HRESULT CScene_Intro::OnInit( XUIMessageInit* pInitData, BOOL& bHandled )
 	m_iTimeline=TIMELINE_NORMAL;
 
 	// 4J-PB - We can't check to see if the version is a trial or full game until after 5 seconds...
-	// The reason that this is a requirement is that there is a problem that occasionally happens *only* in the production 
-	// environment (not partnernet or cert), where if you don’t wait 5 seconds, you can run into an issue where the timing 
+	// The reason that this is a requirement is that there is a problem that occasionally happens *only* in the production
+	// environment (not partnernet or cert), where if you dont wait 5 seconds, you can run into an issue where the timing
 	// of the call fails and the game is always identified as being the trial version even if you have upgraded to the full version.
 	// -Joe Dunavant
 
@@ -34,7 +34,7 @@ HRESULT CScene_Intro::OnInit( XUIMessageInit* pInitData, BOOL& bHandled )
 #else
 	m_bSkippable=true;
 #endif
-	
+
 	return S_OK;
 }
 
@@ -63,13 +63,13 @@ HRESULT CScene_Intro::OnKeyDown(XUIMessageInput* pInputData, BOOL& rfHandled)
 			// stop the animation
 			XuiElementStopTimeline(m_hObj,TRUE);
 			app.NavigateToScene(XUSER_INDEX_ANY,eUIScene_SaveMessage);
-			app.SetIntroRunning(false);		
+			app.SetIntroRunning(false);
 		}
 		else
 		{
 			m_bWantsToSkip=true;
 		}
-		
+
 		bPressed=true;
 	}
 
@@ -91,7 +91,7 @@ HRESULT CScene_Intro::OnTimelineEnd(HXUIOBJ hObjSource, BOOL& bHandled)
 		switch(m_iTimeline)
 		{
 		case TIMELINE_NORMAL:
-			{	
+			{
 				// 4J-PB - lots of discussions over this because Brazil is in the NA region. This is what I have been advised to do...
 				//if(ProfileManager.RegionIsNorthAmerica())
 				if(ProfileManager.LocaleIsUSorCanada())
@@ -99,15 +99,15 @@ HRESULT CScene_Intro::OnTimelineEnd(HXUIOBJ hObjSource, BOOL& bHandled)
 					m_iTimeline=TIMELINE_ESRBFADE;
 					XuiElementFindNamedFrame( m_hObj, L"ESRBFade", &nStart );
 					XuiElementFindNamedFrame( m_hObj, L"ESRBFadeEnd", &nEnd );
-					XuiElementPlayTimeline( m_hObj, nStart, nStart, nEnd, FALSE, TRUE ); 
+					XuiElementPlayTimeline( m_hObj, nStart, nStart, nEnd, FALSE, TRUE );
 				}
 				else
 				{
 					m_iTimeline=TIMELINE_LOGOSFADE;
 					XuiElementFindNamedFrame( m_hObj, L"StartFade", &nStart );
 					XuiElementFindNamedFrame( m_hObj, L"EndFade", &nEnd );
-					XuiElementPlayTimeline( m_hObj, nStart, nStart, nEnd, FALSE, TRUE ); 
-				}			
+					XuiElementPlayTimeline( m_hObj, nStart, nStart, nEnd, FALSE, TRUE );
+				}
 			}
 			break;
 
@@ -115,19 +115,19 @@ HRESULT CScene_Intro::OnTimelineEnd(HXUIOBJ hObjSource, BOOL& bHandled)
 			if(m_bWantsToSkip && m_bSkippable)
 			{
 				app.NavigateToScene(XUSER_INDEX_ANY,eUIScene_SaveMessage);
-				app.SetIntroRunning(false);	
+				app.SetIntroRunning(false);
 			}
 			else
-			{			
-				m_iTimeline=TIMELINE_LOGOSFADE;				
+			{
+				m_iTimeline=TIMELINE_LOGOSFADE;
 				XuiElementFindNamedFrame( m_hObj, L"StartFade", &nStart );
 				XuiElementFindNamedFrame( m_hObj, L"EndFade", &nEnd );
-				XuiElementPlayTimeline( m_hObj, nStart, nStart, nEnd, FALSE, TRUE ); 
+				XuiElementPlayTimeline( m_hObj, nStart, nStart, nEnd, FALSE, TRUE );
 			}
 			break;
 		case TIMELINE_LOGOSFADE:
 			app.NavigateToScene(XUSER_INDEX_ANY,eUIScene_SaveMessage);
-			app.SetIntroRunning(false);		
+			app.SetIntroRunning(false);
 			break;
 		}
 	}
@@ -146,7 +146,7 @@ HRESULT CScene_Intro::OnTimer(XUIMessageTimer *pData,BOOL& rfHandled)
 		// stop the animation
 		XuiElementStopTimeline(m_hObj,TRUE);
 		app.NavigateToScene(XUSER_INDEX_ANY,eUIScene_SaveMessage);
-		app.SetIntroRunning(false);		
+		app.SetIntroRunning(false);
 	}
 
 	return hr;

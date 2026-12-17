@@ -1,14 +1,18 @@
 #include "stdafx.h"	
-#include "..\..\..\Minecraft.World\Socket.h"
-#include "..\..\..\Minecraft.World\StringHelpers.h"
+#include "../../../Minecraft.World/Socket.h"
+#include "../../../Minecraft.World/StringHelpers.h"
 #include "PlatformNetworkManagerStub.h"
-#include "..\..\Xbox\Network\NetworkPlayerXbox.h"		// TODO - stub version of this?
+#include "../../Xbox/Network/NetworkPlayerXbox.h"		// TODO - stub version of this?
 
 CPlatformNetworkManagerStub *g_pPlatformNetworkManager;
 
 
 void CPlatformNetworkManagerStub::NotifyPlayerJoined(IQNetPlayer *pQNetPlayer	)
 {
+#if defined(__APPLE__)
+	(void)pQNetPlayer;
+	return;
+#else
 	const char * pszDescription;
 
 	// 4J Stu - We create a fake socket for every where that we need an INBOUND queue of game data. Outbound
@@ -112,6 +116,7 @@ void CPlatformNetworkManagerStub::NotifyPlayerJoined(IQNetPlayer *pQNetPlayer	)
 		// Only record stats for the primary player here
 		m_lastPlayerEventTimeStart = appTime;
 	}
+#endif
 }
 
 bool CPlatformNetworkManagerStub::Initialise(CGameNetworkManager *pGameNetworkManager, int flagIndexSize)
@@ -178,7 +183,11 @@ void CPlatformNetworkManagerStub::DoWork()
 
 int CPlatformNetworkManagerStub::GetPlayerCount()
 {
+#if defined(__APPLE__)
+	return 0;
+#else
 	return m_pIQNet->GetPlayerCount();
+#endif
 }
 
 bool CPlatformNetworkManagerStub::ShouldMessageForFullSession()
@@ -198,8 +207,13 @@ int CPlatformNetworkManagerStub::GetLocalPlayerMask(int playerIndex)
 
 bool CPlatformNetworkManagerStub::AddLocalPlayerByUserIndex( int userIndex )
 {
+#if defined(__APPLE__)
+	(void)userIndex;
+	return false;
+#else
 	NotifyPlayerJoined(m_pIQNet->GetLocalPlayerByUserIndex(userIndex));
 	return ( m_pIQNet->AddLocalPlayerByUserIndex(userIndex) == S_OK );
+#endif
 }
 
 bool CPlatformNetworkManagerStub::RemoveLocalPlayerByUserIndex( int userIndex )
@@ -228,6 +242,11 @@ bool CPlatformNetworkManagerStub::IsAddingPlayer()
 
 bool CPlatformNetworkManagerStub::LeaveGame(bool bMigrateHost)
 {
+#if defined(__APPLE__)
+	(void)bMigrateHost;
+	m_bLeavingGame = true;
+	return true;
+#else
 	if( m_bLeavingGame ) return true;
 
 	m_bLeavingGame = true;
@@ -240,6 +259,7 @@ bool CPlatformNetworkManagerStub::LeaveGame(bool bMigrateHost)
 		g_NetworkManager.ServerStoppedDestroy();
 	}
 	return true;
+#endif
 }
 
 bool CPlatformNetworkManagerStub::_LeaveGame(bool bMigrateHost, bool bLeaveRoom)
@@ -249,6 +269,9 @@ bool CPlatformNetworkManagerStub::_LeaveGame(bool bMigrateHost, bool bLeaveRoom)
 
 void CPlatformNetworkManagerStub::HostGame(int localUsersMask, bool bOnlineGame, bool bIsPrivate, unsigned char publicSlots /*= MINECRAFT_NET_MAX_PLAYERS*/, unsigned char privateSlots /*= 0*/)
 {
+#if defined(__APPLE__)
+	(void)localUsersMask; (void)bOnlineGame; (void)bIsPrivate; (void)publicSlots; (void)privateSlots;
+#else
 // #ifdef _XBOX
 	// 4J Stu - We probably did this earlier as well, but just to be sure!
 	SetLocalGame( !bOnlineGame );
@@ -264,6 +287,7 @@ void CPlatformNetworkManagerStub::HostGame(int localUsersMask, bool bOnlineGame,
 
 	_HostGame( localUsersMask, publicSlots, privateSlots );
 //#endif
+#endif
 }
 
 void CPlatformNetworkManagerStub::_HostGame(int usersMask, unsigned char publicSlots /*= MINECRAFT_NET_MAX_PLAYERS*/, unsigned char privateSlots /*= 0*/)
@@ -483,6 +507,9 @@ wstring CPlatformNetworkManagerStub::GatherStats()
 
 wstring CPlatformNetworkManagerStub::GatherRTTStats()
 {
+#if defined(__APPLE__)
+	return L"";
+#else
 	wstring stats(L"Rtt: ");
 
 	wchar_t stat[32];
@@ -499,6 +526,7 @@ wstring CPlatformNetworkManagerStub::GatherRTTStats()
 		}
 	}
 	return stats;
+#endif
 }
 
 void CPlatformNetworkManagerStub::TickSearch()
@@ -556,10 +584,15 @@ void CPlatformNetworkManagerStub::ForceFriendsSessionRefresh()
 
 INetworkPlayer *CPlatformNetworkManagerStub::addNetworkPlayer(IQNetPlayer *pQNetPlayer)
 {
+#if defined(__APPLE__)
+	(void)pQNetPlayer;
+	return NULL;
+#else
 	NetworkPlayerXbox *pNetworkPlayer = new NetworkPlayerXbox(pQNetPlayer);
 	pQNetPlayer->SetCustomDataValue((ULONG_PTR)pNetworkPlayer);
 	currentNetworkPlayers.push_back( pNetworkPlayer );
 	return pNetworkPlayer;
+#endif
 }
 
 void CPlatformNetworkManagerStub::removeNetworkPlayer(IQNetPlayer *pQNetPlayer)
@@ -577,43 +610,81 @@ void CPlatformNetworkManagerStub::removeNetworkPlayer(IQNetPlayer *pQNetPlayer)
 
 INetworkPlayer *CPlatformNetworkManagerStub::getNetworkPlayer(IQNetPlayer *pQNetPlayer)
 {
+#if defined(__APPLE__)
+	(void)pQNetPlayer;
+	return NULL;
+#else
 	return pQNetPlayer ? (INetworkPlayer *)(pQNetPlayer->GetCustomDataValue()) : NULL;
+#endif
 }
 
 
 INetworkPlayer *CPlatformNetworkManagerStub::GetLocalPlayerByUserIndex(int userIndex )
 {
+#if defined(__APPLE__)
+	(void)userIndex;
+	return NULL;
+#else
 	return getNetworkPlayer(m_pIQNet->GetLocalPlayerByUserIndex(userIndex)); 
+#endif
 }
 
 INetworkPlayer *CPlatformNetworkManagerStub::GetPlayerByIndex(int playerIndex)
 {
+#if defined(__APPLE__)
+	(void)playerIndex;
+	return NULL;
+#else
 	return getNetworkPlayer(m_pIQNet->GetPlayerByIndex(playerIndex));
+#endif
 }
 
 INetworkPlayer * CPlatformNetworkManagerStub::GetPlayerByXuid(PlayerUID xuid)
 {
+#if defined(__APPLE__)
+	(void)xuid;
+	return NULL;
+#else
 	return getNetworkPlayer( m_pIQNet->GetPlayerByXuid(xuid)) ;
+#endif
 }
 
 INetworkPlayer * CPlatformNetworkManagerStub::GetPlayerBySmallId(unsigned char smallId)
 {
+#if defined(__APPLE__)
+	(void)smallId;
+	return NULL;
+#else
 	return getNetworkPlayer(m_pIQNet->GetPlayerBySmallId(smallId));
+#endif
 }
 
 INetworkPlayer *CPlatformNetworkManagerStub::GetHostPlayer()
 {
+#if defined(__APPLE__)
+	return NULL;
+#else
 	return getNetworkPlayer(m_pIQNet->GetHostPlayer());
+#endif
 }
 
 bool CPlatformNetworkManagerStub::IsHost()
 {
+#if defined(__APPLE__)
+	return false;
+#else
 	return m_pIQNet->IsHost() && !m_bHostChanged;
+#endif
 }
 
 bool CPlatformNetworkManagerStub::JoinGameFromInviteInfo( int userIndex, int userMask, const INVITE_INFO *pInviteInfo)
 {
+#if defined(__APPLE__)
+	(void)userIndex; (void)userMask; (void)pInviteInfo;
+	return false;
+#else
 	return ( m_pIQNet->JoinGameFromInviteInfo( userIndex, userMask, pInviteInfo ) == S_OK);
+#endif
 }
 
 void CPlatformNetworkManagerStub::SetSessionTexturePackParentId( int id )
@@ -632,12 +703,20 @@ void CPlatformNetworkManagerStub::Notify(int ID, ULONG_PTR Param)
 
 bool CPlatformNetworkManagerStub::IsInSession()
 {
+#if defined(__APPLE__)
+	return false;
+#else
 	return m_pIQNet->GetState() != QNET_STATE_IDLE;
+#endif
 }
 
 bool CPlatformNetworkManagerStub::IsInGameplay()
 {
+#if defined(__APPLE__)
+	return false;
+#else
 	return m_pIQNet->GetState() == QNET_STATE_GAME_PLAY;
+#endif
 }
 
 bool CPlatformNetworkManagerStub::IsReadyToPlayOrIdle()

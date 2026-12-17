@@ -32,15 +32,19 @@
 
 #include "ConsoleSaveFile.h"
 #include <xuiapp.h>
-#include "..\Minecraft.Client\Minecraft.h"
-#include "..\Minecraft.Client\LevelRenderer.h"
+#include "../Minecraft.Client/Minecraft.h"
+#include "../Minecraft.Client/LevelRenderer.h"
 #include "SoundTypes.h"
 #include "SparseLightStorage.h"
-#include "..\Minecraft.Client\Textures.h"
-#include "..\Minecraft.Client\TexturePackRepository.h"
-#include "..\Minecraft.Client\DLCTexturePack.h"
-#include "..\Minecraft.Client\Common\DLC\DLCPack.h"
-#include "..\Minecraft.Client\PS3\PS3Extras\ShutdownManager.h"
+#include "../Minecraft.Client/Textures.h"
+#include "../Minecraft.Client/TexturePackRepository.h"
+#include "../Minecraft.Client/DLCTexturePack.h"
+#include "../Minecraft.Client/Common/DLC/DLCPack.h"
+#if defined(__APPLE__)
+#include "../Minecraft.Client/MacOS/MacOS_ShutdownManager.h"
+#else
+#include "../Minecraft.Client/PS3/PS3Extras/ShutdownManager.h"
+#endif
 
 
 DWORD Level::tlsIdx = TlsAlloc();

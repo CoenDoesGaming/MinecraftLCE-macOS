@@ -1,10 +1,10 @@
 #include "stdafx.h"
 #include "Camera.h"
 #include "MemoryTracker.h"
-#include "..\Minecraft.World\net.minecraft.world.entity.player.h"
-#include "..\Minecraft.World\net.minecraft.world.level.h"
-#include "..\Minecraft.World\net.minecraft.world.level.tile.h"
-#include "..\Minecraft.World\TilePos.h"
+#include "../Minecraft.World/net.minecraft.world.entity.player.h"
+#include "../Minecraft.World/net.minecraft.world.level.h"
+#include "../Minecraft.World/net.minecraft.world.level.tile.h"
+#include "../Minecraft.World/TilePos.h"
 
 float Camera::xPlayerOffs = 0.0f;
 float Camera::yPlayerOffs = 0.0f;
@@ -40,12 +40,14 @@ void Camera::prepare(shared_ptr<Player> player, bool mirror)
 
 	// Xbox conversion here... note that we don't bother getting the viewport as this is just working out how to get a (0,0,0) point in clip space to pass into the inverted
 	// combined model/view/projection matrix, so we just need to get this matrix and get its translation as an equivalent.
+#if !defined(__APPLE__)
 	XMMATRIX _modelview, _proj, _final, _invert;
 	XMVECTOR _det;
 	XMFLOAT4 trans;
 
 	memcpy( &_modelview, modelview->_getDataPointer(), 64 );
 	memcpy( &_proj, projection->_getDataPointer(), 64 );
+#endif
 
 #if ( defined __ORBIS__ ) || ( defined __PSVITA__ )
 	_modelview = transpose(_modelview);
@@ -63,6 +65,10 @@ void Camera::prepare(shared_ptr<Player> player, bool mirror)
 	xPlayerOffs = _invert.getElem(0,3) / _invert.getElem(3,3);
 	yPlayerOffs = _invert.getElem(1,3) / _invert.getElem(3,3);
 	zPlayerOffs = _invert.getElem(2,3) / _invert.getElem(3,3);
+#elif defined(__APPLE__)
+	// The Metal backend owns view/projection state; the legacy camera offset is
+	// unavailable during shared client initialization, so use the eye origin.
+	xPlayerOffs = yPlayerOffs = zPlayerOffs = 0.0f;
 #else
 	_final = XMMatrixMultiply( _modelview, _proj );
 	_det = XMMatrixDeterminant(_final);

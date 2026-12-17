@@ -1,7 +1,7 @@
 #pragma once
 using namespace std;
 #include <vector>
-#include "..\..\..\Minecraft.World\C4JThread.h"
+#include "../../../Minecraft.World/C4JThread.h"
 #include "NetworkPlayerInterface.h"
 #include "PlatformNetworkManagerInterface.h"
 #include "SessionInfo.h"
@@ -165,6 +165,12 @@ private:
 	void NotifyPlayerJoined( IQNetPlayer *pQNetPlayer );
 
 #ifndef _XBOX
-	void FakeLocalPlayerJoined() { NotifyPlayerJoined(m_pIQNet->GetLocalPlayerByUserIndex(0)); }
+	void FakeLocalPlayerJoined() {
+#if defined(__APPLE__)
+		// The macOS backend is intentionally offline until native networking is added.
+#else
+		NotifyPlayerJoined(m_pIQNet->GetLocalPlayerByUserIndex(0));
+#endif
+	}
 #endif
 };

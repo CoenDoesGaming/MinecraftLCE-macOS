@@ -3,12 +3,12 @@ using namespace std;
 
 #include "../media/xuiscene_craftingpanel_2x2.h"
 #include "XUI_Ctrl_MinecraftSlot.h"
-#include "..\..\..\Minecraft.World\Recipy.h" 
+#include "../../../Minecraft.World/Recipy.h"
 #include "XUI_Ctrl_CraftIngredientSlot.h"
-#include "..\..\..\Minecraft.World\Item.h"
+#include "../../../Minecraft.World/Item.h"
 #include "XUI_CustomMessages.h"
-#include "..\..\Common\Tutorial\TutorialEnum.h"
-#include "..\UI\IUIScene_CraftingMenu.h"
+#include "../../Common/Tutorial/TutorialEnum.h"
+#include "../UI/IUIScene_CraftingMenu.h"
 
 class CXuiCtrlSlotList;
 
@@ -137,7 +137,7 @@ public:
 
 				MAP_CONTROL(IDC_CraftingOutputRed,m_hCraftOutput)
 			END_MAP_CHILD_CONTROLS()
-	
+
 			MAP_CONTROL(IDC_InventoryGrid, m_hGridInventory)
 			BEGIN_MAP_CHILD_CONTROLS(m_hGridInventory)
 				MAP_OVERRIDE(IDC_Inventory, m_inventoryControl)
@@ -200,6 +200,6 @@ protected:
 	virtual void scrollDescriptionDown();
 	virtual void updateHighlightAndScrollPositions();
 	virtual void updateVSlotPositions(int iSlots, int i);
-	
+
 	virtual void UpdateMultiPanel();
 };

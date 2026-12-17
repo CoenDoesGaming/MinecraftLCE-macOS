@@ -1,0 +1,27 @@
+# Sources with legacy platform compile errors from the broad macOS compile sweep.
+set(MINECRAFT_MACOS_KNOWN_COMPILE_FAILURES
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Minecraft.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/glWrapper.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/SkyIslandDimension.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/DurangoStats.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Extrax64Stubs.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Consoles_App.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Audio/SoundEngine.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Console_Utils.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Network/Sony/SonyHttp.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Network/Sony/SonyRemoteStorage.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/CreativeMode.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/DemoLevel.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/C4JThread.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/ConsoleSaveFileConverter.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/ConsoleSaveFileSplit.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/MemoryLevelStorage.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/MemoryLevelStorageSource.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.World/ZonedChunkStorage.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Network/Sony/NetworkPlayerSony.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Network/Sony/PlatformNetworkManagerSony.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Network/Sony/SQRNetworkManager.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Network/Sony/SQRNetworkPlayer.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Minecraft.Client/Common/Network/Sony/SonyCommerce.cpp"
+)
+list(REMOVE_ITEM MINECRAFT_ALL_SHARED_SOURCES ${MINECRAFT_MACOS_KNOWN_COMPILE_FAILURES})

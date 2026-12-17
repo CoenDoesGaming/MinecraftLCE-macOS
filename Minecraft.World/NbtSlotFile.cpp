@@ -5,6 +5,7 @@
 
 byteArray NbtSlotFile::READ_BUFFER(1024*1024);
 __int64 NbtSlotFile::largest = 0;
+const int NbtSlotFile::MAGIC_NUMBER;
 
 NbtSlotFile::NbtSlotFile(File file)
 {
